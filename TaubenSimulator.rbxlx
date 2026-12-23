@@ -1,0 +1,1220 @@
+<roblox version="4">
+  <Item class="ReplicatedStorage" referent="0">
+    <Properties>
+      <string name="Name">ReplicatedStorage</string>
+    </Properties>
+    <Item class="Folder" referent="1">
+      <Properties>
+        <string name="Name">Shared</string>
+      </Properties>
+      <Item class="ModuleScript" referent="2">
+        <Properties>
+          <string name="Name">Config</string>
+          <string name="Source"><![CDATA[local Config = {}
+
+Config.SectionLength = 40
+Config.CorridorWidth = 12
+Config.StartingCoins = 0
+Config.StartingStrength = 1
+Config.StartingFood = 10
+Config.SaveInterval = 60
+
+Config.Worlds = {
+	{name = "Grüne Welt", color = Color3.fromRGB(76, 175, 80), accent = Color3.fromRGB(46, 125, 50), pigeon = "Grüntaube"},
+	{name = "Sommerwelt", color = Color3.fromRGB(255, 193, 7), accent = Color3.fromRGB(255, 143, 0), pigeon = "Sontaube"},
+	{name = "Schneewelt", color = Color3.fromRGB(225, 242, 255), accent = Color3.fromRGB(144, 202, 249), pigeon = "Schneetaube"},
+	{name = "Herbstwelt", color = Color3.fromRGB(239, 108, 0), accent = Color3.fromRGB(183, 28, 28), pigeon = "Herbsttaube"},
+	{name = "Dschungelwelt", color = Color3.fromRGB(27, 94, 32), accent = Color3.fromRGB(102, 187, 106), pigeon = "Dschungeltaube"},
+	{name = "Vulkanwelt", color = Color3.fromRGB(183, 28, 28), accent = Color3.fromRGB(95, 33, 32), pigeon = "Vulkan Taube"},
+	{name = "Dinosaurierwelt", color = Color3.fromRGB(109, 76, 65), accent = Color3.fromRGB(139, 195, 74), pigeon = "Dino Taube"},
+	{name = "Nachtwelt", color = Color3.fromRGB(26, 35, 126), accent = Color3.fromRGB(57, 73, 171), pigeon = "Nacht Taube"},
+	{name = "Eiswelt", color = Color3.fromRGB(128, 223, 239), accent = Color3.fromRGB(77, 208, 225), pigeon = "Eistaube"},
+	{name = "Wüstenwelt", color = Color3.fromRGB(255, 213, 79), accent = Color3.fromRGB(255, 183, 77), pigeon = "Wüstentaube"},
+	{name = "Pilzwelt", color = Color3.fromRGB(186, 104, 200), accent = Color3.fromRGB(240, 98, 146), pigeon = "Pilz Taube"},
+	{name = "Unterwasserwelt", color = Color3.fromRGB(30, 136, 229), accent = Color3.fromRGB(0, 188, 212), pigeon = "Wasser Taube"},
+	{name = "Kristallwelt", color = Color3.fromRGB(149, 117, 205), accent = Color3.fromRGB(179, 136, 255), pigeon = "Kristall Taube"},
+	{name = "Wolkenwelt", color = Color3.fromRGB(236, 239, 241), accent = Color3.fromRGB(176, 190, 197), pigeon = "Wolken Taube"},
+	{name = "Geisterwelt", color = Color3.fromRGB(96, 125, 139), accent = Color3.fromRGB(188, 170, 250), pigeon = "Geister Taube"},
+	{name = "Magische Welt", color = Color3.fromRGB(216, 27, 96), accent = Color3.fromRGB(171, 71, 188), pigeon = "Magie Taube"},
+	{name = "Weltraumwelt", color = Color3.fromRGB(33, 33, 33), accent = Color3.fromRGB(63, 81, 181), pigeon = "Weltraum Taube"},
+	{name = "Lavawelt", color = Color3.fromRGB(255, 87, 36), accent = Color3.fromRGB(211, 47, 47), pigeon = "Lava Taube"},
+	{name = "Diamantwelt", color = Color3.fromRGB(0, 188, 212), accent = Color3.fromRGB(3, 169, 244), pigeon = "Diamant Taube"},
+	{name = "Secret-Welt", color = Color3.fromRGB(255, 215, 0), accent = Color3.fromRGB(255, 160, 0), pigeon = "Secret Taube"},
+}
+
+Config.FoodNames = {
+	"Normale Körner",
+	"Goldene Körner",
+	"Brot",
+	"Baguette",
+	"Mais",
+	"Sonnenblumenkerne",
+	"Haferkörner",
+	"Weizenkörner",
+	"Erbsen",
+	"Linsen",
+	"Hanfsamen",
+	"Kürbiskerne",
+	"Leinsamen",
+	"Chiasamen",
+	"Hirse",
+	"Buchweizen",
+	"Gerste",
+	"Roggen",
+	"Kichererbsen",
+	"Bohnen",
+	"Erdnüsse",
+	"Secret-Mix",
+}
+
+Config.Food = {}
+for index, name in ipairs(Config.FoodNames) do
+	table.insert(Config.Food, {
+		index = index,
+		name = name,
+		price = index == 1 and 0 or 120 * (3 ^ (index - 2)),
+		unlockWorld = math.max(1, math.min(20, index - 1)),
+	})
+end
+
+Config.Rarities = {
+	{name = "Common", multiplier = 1, weight = 80, growth = -4},
+	{name = "Uncommon", multiplier = 1.5, weight = 50, growth = -2},
+	{name = "Rare", multiplier = 2.5, weight = 25, growth = 1},
+	{name = "Epic", multiplier = 4, weight = 10, growth = 2},
+	{name = "Legendary", multiplier = 7, weight = 4, growth = 2},
+	{name = "Mythic", multiplier = 12, weight = 1.5, growth = 1},
+	{name = "Secret", multiplier = 20, weight = 0.5, growth = 0.5},
+}
+
+Config.Variants = {
+	{name = "Normal", multiplier = 1, weight = 80},
+	{name = "Gold", multiplier = 2, weight = 15},
+	{name = "Diamant", multiplier = 4, weight = 5},
+}
+
+function Config.GetTrainingReward(level)
+	return 2 ^ level
+end
+
+function Config.GetUpgradeCost(level)
+	return 40 * (2 ^ level)
+end
+
+function Config.GetRarity(worldIndex)
+	local total = 0
+	local weighted = {}
+	for _, rarity in ipairs(Config.Rarities) do
+		local weight = math.max(0.1, rarity.weight + rarity.growth * worldIndex)
+		total += weight
+		table.insert(weighted, {rarity = rarity, weight = weight})
+	end
+	local roll = math.random() * total
+	for _, entry in ipairs(weighted) do
+		roll -= entry.weight
+		if roll <= 0 then
+			return entry.rarity
+		end
+	end
+	return Config.Rarities[1]
+end
+
+function Config.GetVariant()
+	local roll = math.random(100)
+	if roll <= 5 then
+		return Config.Variants[3]
+	elseif roll <= 20 then
+		return Config.Variants[2]
+	end
+	return Config.Variants[1]
+end
+
+function Config.CreatePigeon(worldIndex, id)
+	local world = Config.Worlds[worldIndex]
+	local rarity = Config.GetRarity(worldIndex)
+	local variant = Config.GetVariant()
+	return {
+		id = id,
+		world = worldIndex,
+		name = world.pigeon .. " " .. tostring(id),
+		rarity = rarity.name,
+		variant = variant.name,
+		coinsPerSecond = math.floor(worldIndex * 10 * rarity.multiplier * variant.multiplier),
+	}
+end
+
+return Config
+]]></string>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="ServerScriptService" referent="3">
+    <Properties>
+      <string name="Name">ServerScriptService</string>
+    </Properties>
+    <Item class="Script" referent="4">
+      <Properties>
+        <string name="Name">GameServer</string>
+        <token name="RunContext">0</token>
+        <string name="Source"><![CDATA[local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local DataStoreService = game:GetService("DataStoreService")
+local TweenService = game:GetService("TweenService")
+
+local Config = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config")
+local Systems = script.Parent:WaitForChild("Systems")
+local PlayerData = Systems:WaitForChild("PlayerData")
+local WorldBuilder = Systems:WaitForChild("WorldBuilder")
+
+local remotes = Instance.new("Folder")
+remotes.Name = "RemoteEvents"
+remotes.Parent = ReplicatedStorage
+
+local function createRemote(name)
+	local remote = Instance.new("RemoteEvent")
+	remote.Name = name
+	remote.Parent = remotes
+	return remote
+end
+
+local actionRemote = createRemote("Action")
+local stateRemote = createRemote("State")
+local noticeRemote = createRemote("Notice")
+local prizeRemote = createRemote("Prize")
+
+local players = {}
+
+local function sendNotice(player, text)
+	noticeRemote:FireClient(player, text)
+end
+
+local function equippedPigeons(data)
+	local byId = {}
+	for _, pigeon in ipairs(data.inventory) do
+		if type(pigeon) == "table" and type(pigeon.id) == "number" then
+			byId[pigeon.id] = pigeon
+		end
+	end
+	local result = {}
+	for _, id in ipairs(data.equipped) do
+		local pigeon = byId[id]
+		if pigeon then
+			table.insert(result, pigeon)
+		end
+	end
+	return result
+end
+
+local function coinsPerSecond(data)
+	local total = 0
+	for _, pigeon in ipairs(equippedPigeons(data)) do
+		total += type(pigeon.coinsPerSecond) == "number" and pigeon.coinsPerSecond or 0
+	end
+	return total
+end
+
+local function makeState(player, state)
+	local data = PlayerData.Get(player)
+	return {
+		coins = data.coins,
+		strength = data.strength,
+		trainingLevel = data.trainingLevel,
+		trainingReward = Config.GetTrainingReward(data.trainingLevel),
+		upgradeCost = Config.GetUpgradeCost(data.trainingLevel),
+		highestWorld = data.highestWorld,
+		lastWorld = state.lastWorld or data.highestWorld,
+		food = data.food,
+		selectedFood = state.selectedFood,
+		inventory = data.inventory,
+		equipped = data.equipped,
+		coinsPerSecond = coinsPerSecond(data),
+	}
+end
+
+local function sendState(player, state)
+	if players[player] then
+		stateRemote:FireClient(player, makeState(player, state))
+	end
+end
+
+local function near(player, position, maximumDistance)
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not root then
+		return false
+	end
+	return (root.Position - position).Magnitude <= maximumDistance
+end
+
+local function placeCharacter(player, character)
+	local state = players[player]
+	if not state then
+		return
+	end
+	local root = character:WaitForChild("HumanoidRootPart", 15)
+	if root and players[player] == state then
+		root:PivotTo(CFrame.new(state.world.spawnPosition))
+	end
+end
+
+local function highestPigeonId(inventory)
+	local highest = 0
+	for _, pigeon in ipairs(inventory) do
+		if type(pigeon) == "table" and type(pigeon.id) == "number" then
+			highest = math.max(highest, pigeon.id)
+		end
+	end
+	return highest
+end
+
+local function setupPlayer(player)
+	local data = PlayerData.Load(player)
+	local state = {
+		world = WorldBuilder.Create(player),
+		selectedFood = 1,
+		lastWorld = data.highestWorld,
+		lastActions = {},
+		pendingPrizes = {},
+		nextPigeonId = highestPigeonId(data.inventory),
+		nextPrizeId = 0,
+		throwBusy = false,
+		trainingBusy = false,
+	}
+	players[player] = state
+	player.CharacterAdded:Connect(function(character)
+		placeCharacter(player, character)
+	end)
+	if player.Character then
+		placeCharacter(player, player.Character)
+	end
+	sendState(player, state)
+end
+
+local function cooldown(state, key, seconds)
+	local now = os.clock()
+	local last = state.lastActions[key] or 0
+	if now - last < seconds then
+		return false
+	end
+	state.lastActions[key] = now
+	return true
+end
+
+local function train(player, state)
+	if state.trainingBusy then
+		return
+	end
+	if not near(player, state.world.trainingPosition, 8) then
+		sendNotice(player, "Gehe zum Trainingsplatz.")
+		return
+	end
+	state.trainingBusy = true
+	sendNotice(player, "Training läuft ...")
+	task.delay(1, function()
+		if not players[player] then
+			return
+		end
+		local data = PlayerData.Get(player)
+		local reward = Config.GetTrainingReward(data.trainingLevel)
+		data.strength += reward
+		state.trainingBusy = false
+		sendNotice(player, "+" .. tostring(reward) .. " Stärke")
+		sendState(player, state)
+	end)
+end
+
+local function upgradeTraining(player, state)
+	local data = PlayerData.Get(player)
+	local cost = Config.GetUpgradeCost(data.trainingLevel)
+	if data.coins < cost then
+		sendNotice(player, "Nicht genug Münzen.")
+		return
+	end
+	data.coins -= cost
+	data.trainingLevel += 1
+	sendNotice(player, "Training aufgestuft.")
+	sendState(player, state)
+end
+
+local function buyFood(player, state, payload)
+	local index = tonumber(payload.index)
+	local food = index and Config.Food[index]
+	if not food then
+		return
+	end
+	local data = PlayerData.Get(player)
+	if data.highestWorld < food.unlockWorld then
+		sendNotice(player, "Diese Futtersorte ist noch gesperrt.")
+		return
+	end
+	if data.coins < food.price then
+		sendNotice(player, "Nicht genug Münzen.")
+		return
+	end
+	data.coins -= food.price
+	data.food[index] = (data.food[index] or 0) + 1
+	state.selectedFood = index
+	sendState(player, state)
+end
+
+local function selectFood(player, state, payload)
+	local index = tonumber(payload.index)
+	local food = index and Config.Food[index]
+	if not food then
+		return
+	end
+	local data = PlayerData.Get(player)
+	if data.highestWorld < food.unlockWorld then
+		return
+	end
+	state.selectedFood = index
+	sendState(player, state)
+end
+
+local function equipBest(player, state)
+	local data = PlayerData.Get(player)
+	table.sort(data.inventory, function(a, b)
+		return (a.coinsPerSecond or 0) > (b.coinsPerSecond or 0)
+	end)
+	data.equipped = {}
+	for index = 1, math.min(4, #data.inventory) do
+		table.insert(data.equipped, data.inventory[index].id)
+	end
+	WorldBuilder.SetPens(state.world, equippedPigeons(data))
+	sendNotice(player, "Die besten vier Tauben sind ausgerüstet.")
+	sendState(player, state)
+end
+
+local function spawnPigeon(player, state, worldIndex, position)
+	state.nextPigeonId += 1
+	local pigeon = Config.CreatePigeon(worldIndex, state.nextPigeonId)
+	local model, head = WorldBuilder.CreatePigeonModel(state.world.root, pigeon, position + Vector3.new(2, 0, 0))
+	WorldBuilder.MoveModel(model, CFrame.new(position + Vector3.new(0, 0.2, 0)), 1)
+	task.delay(1.2, function()
+		if not model.Parent then
+			return
+		end
+		local base = head.CFrame
+		for _ = 1, 3 do
+			if not model.Parent then
+				return
+			end
+			head.CFrame = base * CFrame.Angles(math.rad(35), 0, 0)
+			task.wait(0.15)
+			head.CFrame = base
+			task.wait(0.15)
+		end
+		model:Destroy()
+		state.nextPrizeId += 1
+		local prize = {id = state.nextPrizeId, pigeon = pigeon}
+		state.pendingPrizes[prize.id] = prize
+		prizeRemote:FireClient(player, prize)
+	end)
+end
+
+local function throwFood(player, state, payload)
+	if state.throwBusy then
+		return
+	end
+	if not near(player, state.world.throwLinePosition, 8) then
+		sendNotice(player, "Stelle dich an die rote Wurflinie.")
+		return
+	end
+	if not cooldown(state, "throw", 2) then
+		return
+	end
+	local data = PlayerData.Get(player)
+	local foodIndex = tonumber(payload.foodIndex) or state.selectedFood
+	local food = Config.Food[foodIndex]
+	if not food or data.highestWorld < food.unlockWorld then
+		return
+	end
+	if (data.food[foodIndex] or 0) <= 0 then
+		sendNotice(player, "Keine Futtersorte ausgewählt oder vorrätig.")
+		return
+	end
+	data.food[foodIndex] -= 1
+	state.throwBusy = true
+	local timing = math.clamp(tonumber(payload.timing) or 10, 0, 20)
+	local distance = 20 + data.strength * 2 + timing * 2
+	local maximumDistance = #Config.Worlds * state.world.sectionLength
+	distance = math.min(distance, maximumDistance)
+	local origin = state.world.throwOrigin
+	local target = state.world.corridorStart + state.world.forward * distance
+	target = Vector3.new(target.X, state.world.groundY + 0.5, target.Z)
+	local travelTime = math.max(0.6, distance / 40)
+	local foodPart = Instance.new("Part")
+	foodPart.Name = "Futter"
+	foodPart.Size = Vector3.new(0.6, 0.6, 0.6)
+	foodPart.Color = Color3.fromRGB(255, 193, 7)
+	foodPart.Anchored = true
+	foodPart.CanCollide = false
+	foodPart.Position = origin
+	foodPart.Parent = state.world.root
+	local middle = origin:lerp(target, 0.5) + Vector3.new(0, 5, 0)
+	local firstTween = TweenService:Create(foodPart, TweenInfo.new(travelTime / 2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Position = middle})
+	firstTween:Play()
+	task.delay(travelTime / 2, function()
+		if not foodPart.Parent then
+			return
+		end
+		local secondTween = TweenService:Create(foodPart, TweenInfo.new(travelTime / 2, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {Position = target})
+		secondTween:Play()
+		task.delay(travelTime / 2, function()
+			if not players[player] then
+				foodPart:Destroy()
+				return
+			end
+			foodPart:Destroy()
+			local worldIndex = math.clamp(math.floor(distance / state.world.sectionLength) + 1, 1, #Config.Worlds)
+			state.lastWorld = worldIndex
+			data.highestWorld = math.max(data.highestWorld, worldIndex)
+			spawnPigeon(player, state, worldIndex, target)
+			state.throwBusy = false
+			sendState(player, state)
+		end)
+	end)
+end
+
+local function collectPrize(player, state, payload)
+	local prizeId = tonumber(payload.prizeId)
+	local prize = prizeId and state.pendingPrizes[prizeId]
+	if not prize then
+		return
+	end
+	local data = PlayerData.Get(player)
+	table.insert(data.inventory, prize.pigeon)
+	state.pendingPrizes[prizeId] = nil
+	sendNotice(player, prize.pigeon.name .. " wurde eingesammelt.")
+	sendState(player, state)
+end
+
+actionRemote.OnServerEvent:Connect(function(player, action, payload)
+	local state = players[player]
+	if not state then
+		return
+	end
+	payload = type(payload) == "table" and payload or {}
+	if action == "train" then
+		train(player, state)
+	elseif action == "upgradeTraining" then
+		upgradeTraining(player, state)
+	elseif action == "buyFood" then
+		buyFood(player, state, payload)
+	elseif action == "selectFood" then
+		selectFood(player, state, payload)
+	elseif action == "throw" then
+		throwFood(player, state, payload)
+	elseif action == "collectPrize" then
+		collectPrize(player, state, payload)
+	elseif action == "equipBest" then
+		equipBest(player, state)
+	elseif action == "requestState" then
+		sendState(player, state)
+	end
+end)
+
+Players.PlayerAdded:Connect(setupPlayer)
+Players.PlayerRemoving:Connect(function(player)
+	local state = players[player]
+	if state then
+		players[player] = nil
+		WorldBuilder.Destroy(state.world)
+		task.spawn(function()
+			PlayerData.Save(player)
+			PlayerData.Release(player)
+		end)
+	else
+		PlayerData.Release(player)
+	end
+end)
+
+for _, player in ipairs(Players:GetPlayers()) do
+	setupPlayer(player)
+end
+
+task.spawn(function()
+	while true do
+		task.wait(1)
+		for player in pairs(players) do
+			local data = PlayerData.Get(player)
+			if data then
+				local income = coinsPerSecond(data)
+				if income > 0 then
+					data.coins += income
+					sendState(player, players[player])
+				end
+			end
+		end
+	end
+end)
+
+task.spawn(function()
+	while true do
+		task.wait(Config.SaveInterval)
+		PlayerData.SaveAll()
+	end
+end)
+
+DataStoreService:BindToClose("TaubenSimulator", function()
+	PlayerData.SaveAll()
+end)
+]]></string>
+      </Properties>
+    </Item>
+    <Item class="Folder" referent="5">
+      <Properties>
+        <string name="Name">Systems</string>
+      </Properties>
+      <Item class="ModuleScript" referent="6">
+        <Properties>
+          <string name="Name">PlayerData</string>
+          <string name="Source"><![CDATA[local DataStoreService = game:GetService("DataStoreService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config")
+
+local PlayerData = {}
+local store = DataStoreService:GetDataStore("TaubenSimulatorPlayerDataV1")
+local dataByPlayer = {}
+
+local function defaultData()
+	return {
+		coins = Config.StartingCoins,
+		strength = Config.StartingStrength,
+		trainingLevel = 0,
+		highestWorld = 1,
+		food = {[1] = Config.StartingFood},
+		inventory = {},
+		equipped = {},
+	}
+end
+
+local function numberOr(value, fallback, minimum)
+	if type(value) ~= "number" or value ~= value or value == math.huge or value == -math.huge then
+		return fallback
+	end
+	return math.max(minimum, value)
+end
+
+local function sanitizePigeon(pigeon)
+	if type(pigeon) ~= "table" or type(pigeon.id) ~= "number" then
+		return nil
+	end
+	local world = math.floor(numberOr(pigeon.world, 1, 1))
+	world = math.min(20, world)
+	return {
+		id = pigeon.id,
+		world = world,
+		name = type(pigeon.name) == "string" and pigeon.name or "Taube",
+		rarity = type(pigeon.rarity) == "string" and pigeon.rarity or "Common",
+		variant = type(pigeon.variant) == "string" and pigeon.variant or "Normal",
+		coinsPerSecond = numberOr(pigeon.coinsPerSecond, 0, 0),
+	}
+end
+
+local function sanitize(saved)
+	local data = defaultData()
+	if type(saved) ~= "table" then
+		return data
+	end
+	data.coins = numberOr(saved.coins, data.coins, 0)
+	data.strength = numberOr(saved.strength, data.strength, 1)
+	data.trainingLevel = math.floor(numberOr(saved.trainingLevel, 0, 0))
+	data.highestWorld = math.floor(numberOr(saved.highestWorld, 1, 1))
+	data.highestWorld = math.min(20, data.highestWorld)
+	if type(saved.food) == "table" then
+		data.food = {}
+		for index = 1, #Config.Food do
+			local count = math.floor(numberOr(saved.food[index], 0, 0))
+			if count > 0 then
+				data.food[index] = count
+			end
+		end
+	end
+	if type(saved.inventory) == "table" then
+		for _, pigeon in ipairs(saved.inventory) do
+			local clean = sanitizePigeon(pigeon)
+			if clean then
+				table.insert(data.inventory, clean)
+			end
+		end
+	end
+	local validIds = {}
+	for _, pigeon in ipairs(data.inventory) do
+		validIds[pigeon.id] = true
+	end
+	if type(saved.equipped) == "table" then
+		local seen = {}
+		for _, id in ipairs(saved.equipped) do
+			if validIds[id] and not seen[id] and #data.equipped < 4 then
+				table.insert(data.equipped, id)
+				seen[id] = true
+			end
+		end
+	end
+	return data
+end
+
+function PlayerData.Load(player)
+	local key = "Player_" .. tostring(player.UserId)
+	local ok, saved = pcall(function()
+		return store:GetAsync(key)
+	end)
+	local data = sanitize(ok and saved or nil)
+	dataByPlayer[player] = data
+	return data
+end
+
+function PlayerData.Get(player)
+	return dataByPlayer[player]
+end
+
+function PlayerData.Save(player)
+	local data = dataByPlayer[player]
+	if not data then
+		return false
+	end
+	local key = "Player_" .. tostring(player.UserId)
+	return pcall(function()
+		store:SetAsync(key, data)
+	end)
+end
+
+function PlayerData.SaveAll()
+	for player in pairs(dataByPlayer) do
+		PlayerData.Save(player)
+	end
+end
+
+function PlayerData.Release(player)
+	dataByPlayer[player] = nil
+end
+
+return PlayerData
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="7">
+        <Properties>
+          <string name="Name">WorldBuilder</string>
+          <string name="Source"><![CDATA[local Workspace = game:GetService("Workspace")
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config")
+
+local WorldBuilder = {}
+local nextOffset = 0
+
+local function createPart(parent, name, size, position, color, canCollide)
+	local part = Instance.new("Part")
+	part.Name = name
+	part.Size = size
+	part.Position = position
+	part.Color = color
+	part.Anchored = true
+	part.CanCollide = canCollide
+	part.TopSurface = Enum.SurfaceType.Smooth
+	part.BottomSurface = Enum.SurfaceType.Smooth
+	part.Parent = parent
+	return part
+end
+
+local function pigeonColor(pigeon)
+	if pigeon.variant == "Gold" then
+		return Color3.fromRGB(255, 215, 0)
+	elseif pigeon.variant == "Diamant" then
+		return Color3.fromRGB(0, 188, 212)
+	end
+	local world = Config.Worlds[pigeon.world] or Config.Worlds[1]
+	return world.color
+end
+
+function WorldBuilder.CreatePigeonModel(parent, pigeon, position)
+	local model = Instance.new("Model")
+	model.Name = "Pigeon_" .. tostring(pigeon.id)
+	local color = pigeonColor(pigeon)
+	local body = createPart(model, "Body", Vector3.new(1, 0.7, 1.2), position, color, false)
+	local head = createPart(model, "Head", Vector3.new(0.6, 0.6, 0.6), position + Vector3.new(0, 0.6, -0.6), color, false)
+	createPart(model, "Beak", Vector3.new(0.25, 0.2, 0.35), position + Vector3.new(0, 0.55, -1), Color3.fromRGB(255, 152, 0), false)
+	createPart(model, "LeftWing", Vector3.new(0.2, 0.5, 0.9), position + Vector3.new(-0.6, 0.1, 0), color, false)
+	createPart(model, "RightWing", Vector3.new(0.2, 0.5, 0.9), position + Vector3.new(0.6, 0.1, 0), color, false)
+	model.PrimaryPart = body
+	model:PivotTo(body:GetPivot())
+	return model, head
+end
+
+function WorldBuilder.MoveModel(model, target, duration)
+	if typeof(target) == "Vector3" then
+		target = CFrame.new(target)
+	end
+	local start = model:GetPivot()
+	local started = os.clock()
+	local connection
+	connection = RunService.Heartbeat:Connect(function()
+		if not model.Parent then
+			connection:Disconnect()
+			return
+		end
+		local t = math.clamp((os.clock() - started) / duration, 0, 1)
+		model:PivotTo(start:lerp(target, t))
+		if t >= 1 then
+			connection:Disconnect()
+		end
+	end)
+end
+
+function WorldBuilder.Create(player)
+	nextOffset += 1
+	local offset = Vector3.new(nextOffset * 1000, 0, 0)
+	local root = Instance.new("Folder")
+	root.Name = "PlayerArea_" .. tostring(player.UserId)
+	root.Parent = Workspace
+
+	local function pos(x, y, z)
+		return offset + Vector3.new(x, y, z)
+	end
+
+	createPart(root, "AreaBase", Vector3.new(24, 2, 24), pos(0, -1, 0), Color3.fromRGB(120, 180, 120), true)
+	createPart(root, "BackWall", Vector3.new(24, 4, 1), pos(0, 2, 12), Color3.fromRGB(100, 150, 100), true)
+	createPart(root, "LeftWall", Vector3.new(1, 4, 24), pos(-12, 2, 0), Color3.fromRGB(100, 150, 100), true)
+	createPart(root, "RightWall", Vector3.new(1, 4, 24), pos(12, 2, 0), Color3.fromRGB(100, 150, 100), true)
+
+	local pens = {}
+	for index = 1, 4 do
+		local x = -6 + (index - 1) * 4
+		createPart(root, "PenBase" .. index, Vector3.new(3.5, 0.2, 4), pos(x, 0.1, 0), Color3.fromRGB(190, 170, 120), true)
+		createPart(root, "PenFront" .. index, Vector3.new(3.5, 1, 0.2), pos(x, 0.6, -2), Color3.fromRGB(120, 90, 60), true)
+		createPart(root, "PenBack" .. index, Vector3.new(3.5, 1, 0.2), pos(x, 0.6, 2), Color3.fromRGB(120, 90, 60), true)
+		createPart(root, "PenLeft" .. index, Vector3.new(0.2, 1, 4), pos(x - 1.75, 0.6, 0), Color3.fromRGB(120, 90, 60), true)
+		createPart(root, "PenRight" .. index, Vector3.new(0.2, 1, 4), pos(x + 1.75, 0.6, 0), Color3.fromRGB(120, 90, 60), true)
+		table.insert(pens, pos(x, 0.8, 0))
+	end
+
+	createPart(root, "TrainingBase", Vector3.new(4, 0.2, 4), pos(0, 0.1, 8), Color3.fromRGB(160, 160, 160), true)
+	createPart(root, "TrainingPostLeft", Vector3.new(0.3, 3, 0.3), pos(-1, 1.5, 8), Color3.fromRGB(80, 80, 80), true)
+	createPart(root, "TrainingPostRight", Vector3.new(0.3, 3, 0.3), pos(1, 1.5, 8), Color3.fromRGB(80, 80, 80), true)
+	createPart(root, "TrainingBar", Vector3.new(2.3, 0.3, 0.3), pos(0, 3, 8), Color3.fromRGB(80, 80, 80), true)
+
+	createPart(root, "ShopCounter", Vector3.new(4, 1, 1), pos(0, 0.5, -7), Color3.fromRGB(150, 100, 60), true)
+	createPart(root, "ThrowLine", Vector3.new(12, 0.1, 0.5), pos(0, 0.05, -12), Color3.fromRGB(255, 0, 0), false)
+	createPart(root, "ConnectorGround", Vector3.new(Config.CorridorWidth, 1, 3), pos(0, -0.5, -13.5), Color3.fromRGB(120, 180, 120), true)
+
+	for index, world in ipairs(Config.Worlds) do
+		local z = -15 - (index - 1) * Config.SectionLength - Config.SectionLength / 2
+		createPart(root, "World" .. index .. "Ground", Vector3.new(Config.CorridorWidth, 1, Config.SectionLength), pos(0, -0.5, z), world.color, true)
+		createPart(root, "World" .. index .. "LeftWall", Vector3.new(1, 4, Config.SectionLength), pos(-Config.CorridorWidth / 2 - 0.5, 2, z), world.accent, true)
+		createPart(root, "World" .. index .. "RightWall", Vector3.new(1, 4, Config.SectionLength), pos(Config.CorridorWidth / 2 + 0.5, 2, z), world.accent, true)
+	end
+
+	return {
+		root = root,
+		offset = offset,
+		spawnPosition = pos(0, 1, 10),
+		trainingPosition = pos(0, 0, 8),
+		shopPosition = pos(0, 0, -7),
+		throwLinePosition = pos(0, 0, -12),
+		throwOrigin = pos(0, 1.5, -13),
+		forward = Vector3.new(0, 0, -1),
+		sectionLength = Config.SectionLength,
+		corridorStart = pos(0, 0, -15),
+		pens = pens,
+		penModels = {},
+		groundY = 0.5,
+	}
+end
+
+function WorldBuilder.SetPens(world, pigeons)
+	for _, model in ipairs(world.penModels) do
+		model:Destroy()
+	end
+	world.penModels = {}
+	for index, pigeon in ipairs(pigeons) do
+		local position = world.pens[index]
+		if position then
+			local model = WorldBuilder.CreatePigeonModel(world.root, pigeon, position)
+			table.insert(world.penModels, model)
+		end
+	end
+end
+
+function WorldBuilder.Destroy(world)
+	if world and world.root then
+		world.root:Destroy()
+	end
+end
+
+return WorldBuilder
+]]></string>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="StarterGui" referent="8">
+    <Properties>
+      <string name="Name">StarterGui</string>
+    </Properties>
+    <Item class="LocalScript" referent="9">
+      <Properties>
+        <string name="Name">GameGui</string>
+        <string name="Source"><![CDATA[local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+local Config = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config")
+local remotes = ReplicatedStorage:WaitForChild("RemoteEvents")
+local actionRemote = remotes:WaitForChild("Action")
+local stateRemote = remotes:WaitForChild("State")
+local noticeRemote = remotes:WaitForChild("Notice")
+local prizeRemote = remotes:WaitForChild("Prize")
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "TaubenGUI"
+screenGui.ResetOnSpawn = false
+screenGui.DisplayOrder = 10
+screenGui.Parent = playerGui
+
+local latestState
+local shopFrame
+local inventoryFrame
+local throwFrame
+local menuFrame
+local coinsLabel
+local strengthLabel
+local worldLabel
+local noticeLabel
+local noticeSerial = 0
+local shopList
+local inventoryList
+local throwConnection
+local throwValue = 0
+local throwIndicator
+local prizeQueue = {}
+local currentPrize
+local prizeFrame
+local prizeNameLabel
+local prizeInfoLabel
+
+local function newFrame(parent, name, position, size, color, transparency)
+	local frame = Instance.new("Frame")
+	frame.Name = name
+	frame.Position = position
+	frame.Size = size
+	frame.BackgroundColor3 = color or Color3.fromRGB(20, 20, 20)
+	frame.BackgroundTransparency = transparency or 0
+	frame.BorderSizePixel = 0
+	frame.Parent = parent
+	return frame
+end
+
+local function newText(parent, name, text, position, size, textSize)
+	local label = Instance.new("TextLabel")
+	label.Name = name
+	label.Text = text
+	label.Position = position
+	label.Size = size
+	label.BackgroundTransparency = 1
+	label.TextColor3 = Color3.fromRGB(245, 245, 245)
+	label.Font = Enum.Font.Gotham
+	label.TextSize = textSize or 16
+	label.TextXAlignment = Enum.TextXAlignment.Center
+	label.TextYAlignment = Enum.TextYAlignment.Center
+	label.Parent = parent
+	return label
+end
+
+local function newButton(parent, name, text, position, size, callback)
+	local button = Instance.new("TextButton")
+	button.Name = name
+	button.Text = text
+	button.Position = position
+	button.Size = size
+	button.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+	button.BackgroundTransparency = 0.1
+	button.BorderSizePixel = 0
+	button.TextColor3 = Color3.fromRGB(255, 255, 255)
+	button.Font = Enum.Font.Gotham
+	button.TextSize = 15
+	button.Parent = parent
+	button.MouseButton1Click:Connect(callback)
+	return button
+end
+
+local function clear(frame)
+	for _, child in ipairs(frame:GetChildren()) do
+		child:Destroy()
+	end
+end
+
+local function formatNumber(value)
+	value = tonumber(value) or 0
+	if value >= 1000000000 then
+		return string.format("%.1f Mrd.", value / 1000000000)
+	elseif value >= 1000000 then
+		return string.format("%.1f Mio.", value / 1000000)
+	elseif value >= 10000 then
+		return string.format("%.1f Tsd.", value / 1000)
+	end
+	return tostring(math.floor(value))
+end
+
+local function send(action, payload)
+	actionRemote:FireServer(action, payload or {})
+end
+
+local function isEquipped(pigeon)
+	if not latestState then
+		return false
+	end
+	for _, id in ipairs(latestState.equipped or {}) do
+		if id == pigeon.id then
+			return true
+		end
+	end
+	return false
+end
+
+local function updateLabels()
+	if not latestState then
+		return
+	end
+	coinsLabel.Text = "Münzen: " .. formatNumber(latestState.coins)
+	strengthLabel.Text = "Stärke: " .. formatNumber(latestState.strength)
+	worldLabel.Text = "Welt " .. tostring(latestState.lastWorld) .. "/20"
+end
+
+local function showNotice(text)
+	noticeSerial += 1
+	local serial = noticeSerial
+	noticeLabel.Text = text
+	noticeLabel.Visible = true
+	task.delay(2.5, function()
+		if serial == noticeSerial then
+			noticeLabel.Visible = false
+		end
+	end)
+end
+
+local function closePanels()
+	shopFrame.Visible = false
+	inventoryFrame.Visible = false
+	throwFrame.Visible = false
+	if throwConnection then
+		throwConnection:Disconnect()
+		throwConnection = nil
+	end
+	menuFrame.Visible = true
+end
+
+local function makeList(parent, height)
+	local scrolling = Instance.new("ScrollingFrame")
+	scrolling.Name = "List"
+	scrolling.Position = UDim2.new(0, 10, 0, 50)
+	scrolling.Size = UDim2.new(1, -20, 0, height)
+	scrolling.BackgroundTransparency = 1
+	scrolling.ScrollBarThickness = 4
+	scrolling.CanvasSize = UDim2.new(0, 0, 0, 1200)
+	scrolling.Parent = parent
+	local content = newFrame(scrolling, "Content", UDim2.new(0, 0, 0, 0), UDim2.new(1, -8, 0, 1200), Color3.fromRGB(0, 0, 0), 1)
+	local layout = Instance.new("UIListLayout")
+	layout.Padding = UDim.new(0, 6)
+	layout.Parent = content
+	return content
+end
+
+local function rebuildShop()
+	if not shopFrame or not shopFrame.Visible then
+		return
+	end
+	clear(shopList)
+	local layout = Instance.new("UIListLayout")
+	layout.Padding = UDim.new(0, 6)
+	layout.Parent = shopList
+	for _, food in ipairs(Config.Food) do
+		local locked = latestState and latestState.highestWorld < food.unlockWorld
+		local count = latestState and latestState.food[food.index] or 0
+		local row = newFrame(shopList, "Food" .. food.index, UDim2.new(0, 0, 0, 0), UDim2.new(1, 0, 0, 42), Color3.fromRGB(45, 45, 45), 0.1)
+		local selectButton = newButton(row, "Select", food.name .. (locked and " (Welt " .. food.unlockWorld .. ")" or ""), UDim2.new(0, 4, 0, 4), UDim2.new(0.65, -8, 1, -8), function()
+			if not locked then
+				send("selectFood", {index = food.index})
+			end
+		end)
+		selectButton.TextXAlignment = Enum.TextXAlignment.Left
+		selectButton.TextTruncate = Enum.TextTruncate.AtEnd
+		local buyButton = newButton(row, "Buy", locked and "Gesperrt" or (food.price == 0 and "Kostenlos" or formatNumber(food.price)), UDim2.new(0.67, 0, 0, 4), UDim2.new(0.33, -8, 1, -8), function()
+			if not locked then
+				send("buyFood", {index = food.index})
+			end
+		end)
+		buyButton.Text = (not locked and count and tostring(count) or "") .. " | " .. buyButton.Text
+		if locked then
+			selectButton.Active = false
+			buyButton.Active = false
+			selectButton.BackgroundTransparency = 0.5
+			buyButton.BackgroundTransparency = 0.5
+		end
+	end
+end
+
+local function rebuildInventory()
+	if not inventoryFrame or not inventoryFrame.Visible then
+		return
+	end
+	clear(inventoryList)
+	local layout = Instance.new("UIListLayout")
+	layout.Padding = UDim.new(0, 6)
+	layout.Parent = inventoryList
+	local inventory = latestState and latestState.inventory or {}
+	if #inventory == 0 then
+		newText(inventoryList, "Empty", "Noch keine Tauben gesammelt.", UDim2.new(0, 0, 0, 0), UDim2.new(1, 0, 0, 42), 15)
+		return
+	end
+	for _, pigeon in ipairs(inventory) do
+		local equippedText = isEquipped(pigeon) and " | ausgerüstet" or ""
+		newText(inventoryList, "Pigeon" .. tostring(pigeon.id), pigeon.name .. " | " .. pigeon.rarity .. " | " .. pigeon.variant .. " | " .. formatNumber(pigeon.coinsPerSecond) .. " Münzen/s" .. equippedText, UDim2.new(0, 0, 0, 0), UDim2.new(1, 0, 0, 42), 14)
+	end
+end
+
+local function openShop()
+	closePanels()
+	menuFrame.Visible = false
+	shopFrame.Visible = true
+	rebuildShop()
+end
+
+local function openInventory()
+	closePanels()
+	menuFrame.Visible = false
+	inventoryFrame.Visible = true
+	rebuildInventory()
+end
+
+local function stopThrow()
+	if throwConnection then
+		throwConnection:Disconnect()
+		throwConnection = nil
+	end
+	throwFrame.Visible = false
+	menuFrame.Visible = true
+end
+
+local function openThrow()
+	closePanels()
+	menuFrame.Visible = false
+	throwFrame.Visible = true
+	throwValue = 0
+	local started = os.clock()
+	throwConnection = RunService.Heartbeat:Connect(function()
+		local elapsed = os.clock() - started
+		local cycle = elapsed % 2
+		local t = cycle < 1 and cycle or 2 - cycle
+		throwValue = math.floor(t * 20 + 0.5)
+		throwIndicator.Position = UDim2.new(t, -2, 0, 0)
+	end)
+end
+
+local function showNextPrize()
+	if currentPrize or #prizeQueue == 0 then
+		return
+	end
+	currentPrize = table.remove(prizeQueue, 1)
+	local pigeon = currentPrize.pigeon
+	prizeNameLabel.Text = pigeon.name
+	prizeInfoLabel.Text = pigeon.rarity .. " | " .. pigeon.variant .. "\n" .. formatNumber(pigeon.coinsPerSecond) .. " Münzen/s"
+	prizeFrame.Visible = true
+end
+
+local topBar = newFrame(screenGui, "TopBar", UDim2.new(0, 10, 0, 10), UDim2.new(1, -20, 0, 42), Color3.fromRGB(20, 20, 20), 0.15)
+coinsLabel = newText(topBar, "Coins", "Münzen: 0", UDim2.new(0, 8, 0, 0), UDim2.new(0.34, 0, 1, 0), 16)
+worldLabel = newText(topBar, "World", "Welt 1/20", UDim2.new(0.34, 0, 0, 0), UDim2.new(0.32, 0, 1, 0), 16)
+strengthLabel = newText(topBar, "Strength", "Stärke: 1", UDim2.new(0.66, 0, 0, 0), UDim2.new(0.34, -8, 1, 0), 16)
+
+menuFrame = newFrame(screenGui, "Menu", UDim2.new(0, 10, 0.16, 0), UDim2.new(0, 150, 0, 274), Color3.fromRGB(20, 20, 20), 0.2)
+newButton(menuFrame, "Train", "Trainieren", UDim2.new(0, 8, 0, 8), UDim2.new(1, -16, 0, 36), function()
+	send("train")
+end)
+newButton(menuFrame, "Upgrade", "Training kaufen", UDim2.new(0, 8, 0, 50), UDim2.new(1, -16, 0, 36), function()
+	send("upgradeTraining")
+end)
+newButton(menuFrame, "Shop", "Futter-Shop", UDim2.new(0, 8, 0, 92), UDim2.new(1, -16, 0, 36), openShop)
+newButton(menuFrame, "Inventory", "Inventar", UDim2.new(0, 8, 0, 134), UDim2.new(1, -16, 0, 36), openInventory)
+newButton(menuFrame, "EquipBest", "Beste ausrüsten", UDim2.new(0, 8, 0, 176), UDim2.new(1, -16, 0, 36), function()
+	send("equipBest")
+end)
+newButton(menuFrame, "Throw", "Futter werfen", UDim2.new(0, 8, 0, 218), UDim2.new(1, -16, 0, 36), openThrow)
+
+shopFrame = newFrame(screenGui, "Shop", UDim2.new(0.5, -160, 0.5, -220), UDim2.new(0, 320, 0, 440), Color3.fromRGB(20, 20, 20), 0.1)
+shopFrame.Visible = false
+newText(shopFrame, "Title", "Futter-Shop", UDim2.new(0, 0, 0, 8), UDim2.new(1, 0, 0, 32), 18)
+newButton(shopFrame, "Close", "Schließen", UDim2.new(1, -90, 0, 8), UDim2.new(0, 80, 0, 32), closePanels)
+shopList = makeList(shopFrame, 360)
+
+inventoryFrame = newFrame(screenGui, "Inventory", UDim2.new(0.5, -160, 0.5, -220), UDim2.new(0, 320, 0, 440), Color3.fromRGB(20, 20, 20), 0.1)
+inventoryFrame.Visible = false
+newText(inventoryFrame, "Title", "Inventar", UDim2.new(0, 0, 0, 8), UDim2.new(1, 0, 0, 32), 18)
+newButton(inventoryFrame, "Close", "Schließen", UDim2.new(1, -90, 0, 8), UDim2.new(0, 80, 0, 32), closePanels)
+inventoryList = makeList(inventoryFrame, 360)
+
+throwFrame = newFrame(screenGui, "Throw", UDim2.new(0.5, -140, 1, -170), UDim2.new(0, 280, 0, 150), Color3.fromRGB(20, 20, 20), 0.1)
+throwFrame.Visible = false
+newText(throwFrame, "Title", "Timing: 0 bis 20", UDim2.new(0, 0, 0, 8), UDim2.new(1, 0, 0, 30), 16)
+local bar = newFrame(throwFrame, "Bar", UDim2.new(0, 20, 0, 50), UDim2.new(1, -40, 0, 20), Color3.fromRGB(80, 80, 80), 0)
+throwIndicator = newFrame(bar, "Indicator", UDim2.new(0, -2, 0, 0), UDim2.new(0, 4, 1, 0), Color3.fromRGB(255, 255, 255), 0)
+newButton(throwFrame, "Confirm", "Jetzt werfen", UDim2.new(0, 20, 0, 90), UDim2.new(0.6, -24, 0, 40), function()
+	local timing = throwValue
+	stopThrow()
+	send("throw", {foodIndex = latestState and latestState.selectedFood or 1, timing = timing})
+end)
+newButton(throwFrame, "Cancel", "Abbrechen", UDim2.new(0.62, 0, 0, 90), UDim2.new(0.38, -20, 0, 40), stopThrow)
+
+prizeFrame = newFrame(screenGui, "Prize", UDim2.new(0.5, -130, 0.5, -100), UDim2.new(0, 260, 0, 200), Color3.fromRGB(20, 20, 20), 0.05)
+prizeFrame.Visible = false
+prizeNameLabel = newText(prizeFrame, "Name", "", UDim2.new(0, 10, 0, 12), UDim2.new(1, -20, 0, 36), 18)
+prizeInfoLabel = newText(prizeFrame, "Info", "", UDim2.new(0, 10, 0, 54), UDim2.new(1, -20, 0, 70), 15)
+newButton(prizeFrame, "Collect", "Einsammeln", UDim2.new(0, 20, 1, -52), UDim2.new(1, -40, 0, 40), function()
+	if currentPrize then
+		send("collectPrize", {prizeId = currentPrize.id})
+		currentPrize = nil
+		prizeFrame.Visible = false
+		task.delay(0.2, showNextPrize)
+	end
+end)
+
+noticeLabel = newText(screenGui, "Notice", "", UDim2.new(0.2, 0, 1, -58), UDim2.new(0.6, 0, 0, 40), 16)
+noticeLabel.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+noticeLabel.BackgroundTransparency = 0.2
+noticeLabel.Visible = false
+
+stateRemote.OnClientEvent:Connect(function(state)
+	latestState = state
+	updateLabels()
+	rebuildShop()
+	rebuildInventory()
+end)
+
+noticeRemote.OnClientEvent:Connect(showNotice)
+prizeRemote.OnClientEvent:Connect(function(prize)
+	table.insert(prizeQueue, prize)
+	showNextPrize()
+end)
+
+send("requestState")
+]]></string>
+      </Properties>
+    </Item>
+  </Item>
+  <Item class="StarterPlayer" referent="10">
+    <Properties>
+      <string name="Name">StarterPlayer</string>
+    </Properties>
+    <Item class="StarterPlayerScripts" referent="11">
+      <Properties>
+        <string name="Name">StarterPlayerScripts</string>
+      </Properties>
+    </Item>
+  </Item>
+</roblox>
